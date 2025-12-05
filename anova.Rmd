@@ -1,0 +1,111 @@
+---
+title: "M3 Anova 2 factores"
+author: "Boris"
+date: "2025-12-04"
+output: 
+  github_document: default
+  html_document: default
+knit: (function(inputFile, encoding) {
+  rmarkdown::render(inputFile, encoding = encoding, output_format = "all") })
+editor_options: 
+  markdown: 
+    wrap: 72
+
+
+---
+
+# Librerias
+```{r librerias}
+library(ggplot2)
+library(dplyr)
+
+```
+
+## Data Frame
+
+```{r}
+
+# Crear el data frame
+datos <- read.csv("D://Estadistica4/unidad5/costo.csv",header = TRUE, sep = ";")
+
+# Ver el data frame
+print(datos)
+
+```
+
+```{r}
+mi_anova1 <- aov(costo ~ compania,data = datos)
+summary(mi_anova1)
+```
+```{r}
+unique(datos$compania)
+```
+```{r}
+df <- group_by(datos,compania)
+```
+
+```{r}
+summarise(df,     
+          Promedio = mean(costo),
+          Desviacion_estandar = sd(costo),
+          n = n()
+)
+```
+
+```{r}
+df$compania <- factor(df$compania,labels = c("A","B","C","D"))
+
+```
+
+```{r}
+# Gráfico de cajas para visualizar las diferencias
+boxplot(costo ~ compania , data = df, 
+        main = "Comparación",
+        xlab = "Compañia", ylab = "Costo")
+
+```
+
+```{r}
+ggplot(df, aes(x = compania, y = costo, fill = compania)) +
+  geom_boxplot(position = position_dodge(0.8), alpha = 0.7) +
+  labs(title = "Comparación de costos por Nivel de Uso",
+       x = "Compañia",
+       y = "Costo",
+       fill = "Compañía")+
+  coord_flip()  # Esta línea voltea el gráfico
+   # +  theme_minimal() 
+
+
+```
+
+
+```{r}
+hist(df$nivel_uso)
+```
+```{r}
+plot(df$nivel_uso,df$costo)
+```
+
+
+
+
+
+```{r}
+# Calcular ANOVA de dos vías sin interacciones
+mi_anova2 <- aov(costo ~ compania+nivel_uso,data = df)
+summary(mi_anova2)
+
+```
+
+
+```{r}
+# Interpretación
+# 1. compañia
+#Ho: estimador_comañia =0
+#valor p = 0.243>0.05 entonces no rechazamos la hipótesis nula
+#Al 95% de confianza, la variable "compania" no tiene un efecto estadísticamente significativo sobre la variable #dependiente "costo". Esto significa que, en promedio, no hay evidencia suficiente para decir que la variable de #respuesta difiere entre las cuatro compañías, ceteris paribus el nivel_uso.
+# 2. nivel_uso
+#Ho: estimador_nivel_uso =0
+#valor p = 4.38*10^-11<0.05 entonces rechazamos la hipótesis nula
+#Al 95% de confianza, la variable nivel_uso SI tiene un efecto estadísticamente significativo sobre la variable dependiente "costo".
+```
